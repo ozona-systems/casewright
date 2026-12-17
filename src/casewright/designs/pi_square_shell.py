@@ -13,7 +13,7 @@ from manifold3d import CrossSection, JoinType, Manifold
 from ..checks import Result
 from ..design import Design
 from ..features import eased_opening as ease
-from ..features import window_bevel
+from ..features import kami_flower, window_bevel
 from ..geom import box, ccw, overlap, prism_x, prism_y, rrect, slab, to_trimesh, union
 from ..parts.hyperpixel4_square import PART as HYPERPIXEL4_SQUARE
 from ..parts.raspberry_pi_5 import PART as PI5
@@ -24,7 +24,7 @@ PI5_HYPERPIXEL = Stack(PI5, HYPERPIXEL4_SQUARE, gap=16.0, gap_tolerance=0.8,
                        unverified=("Standoff length 16.0 (stack height 22.0): check with calipers before printing.",))
 
 
-def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0):
+def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, mark=0.0):
     """Build the shell. Returns everything it computed; .front() and .rear() make the two halves."""
     B = stack.board
     PCB_T = B.thickness
@@ -71,6 +71,7 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0):
     def ydesk(z): return (sn * z - U_D) / cs
     W2P = [[1, 0, 0, 0], [0, sn, -cs, 0], [0, cs, sn, 0]]   # world -> pod
     P2W = [[1, 0, 0, 0], [0, sn, cs, 0], [0, -cs, sn, 0]]   # pod -> world (print/standing pose)
+    MARK_XY = (67.0, 30.0)    # centre of the mark on the rear face
     TABS = ((3.0, 9.5), (39.0, 49.0))   # rear-half wall tabs that carry the card-edge hooks
 
     def loft(inset=0.0, foot=True):
@@ -171,7 +172,7 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0):
         for hx in (HDMI0_X, HDMI1_X):
             cut.append(box(hx - 6.0, hx + 6.0, -60, HW1, zh - 4.1, zh + 4.1))
         # intake grille behind the Pi, exhaust slots behind the top of the screen
-        for k in range(11):
+        for k in range(7 if mark else 11):               # the grille gives way to the mark
             x = 14 + 5.5 * k
             cut.append(box(x - 1.2, x + 1.2, 16, 44, -99, ZPI + WALL_R + 0.05))
         for k in range(9):
@@ -180,6 +181,8 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0):
         sdp = CrossSection([ccw([(12.5, ZP + 0.01), (35.5, ZP + 0.01), (35.5, -7.0), (20.5, -7.0)])])
         sd_ease = Manifold.hull_points([(XO0 - 0.02, y, z) for (y, z) in sdp.offset(0.9, JoinType.Miter, 4.0).to_polygons()[0]] +
                                        [(XO0 + 0.9, y, z) for (y, z) in sdp.to_polygons()[0]]) ^ box(-99, 199, -99, 199, -99, ZP)
+        if mark:
+            cut.append(kami_flower(MARK_XY[0], MARK_XY[1], mark).extrude(0.6).translate([0, 0, ZPI - 0.1]))
         m -= union(cut + eases()[:3] + [sd_ease])
         inside = P ^ box(-99, 199, YI0 + 0.15, 199, -99, 99)
         add = []
@@ -219,7 +222,7 @@ class _Shell(Design):
     stack = PI5_HYPERPIXEL
     flat = False
     material = "ASA or PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, no supports"
-    defaults = {"wall": 4.0, "frame": 8.5}
+    defaults = {"wall": 4.0, "frame": 8.5, "mark": 11.0}   # mark: radius of the kami flower on the rear, 0 for none
 
     def make(self):
         self.s = shell(self.stack, flat=self.flat, **self.params)
