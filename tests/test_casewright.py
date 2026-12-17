@@ -62,3 +62,15 @@ def test_documented_example_design():
 
     failed = [r for r in checks.run(Tray()) if not r.ok]
     assert not failed, failed
+
+
+def test_new_part_and_design_start_from_templates(tmp_path):
+    import importlib.util
+
+    from casewright import scaffold
+
+    for kind, key in (("part", "my-board"), ("design", "my-case")):
+        path = scaffold.new(kind, key, folder=str(tmp_path))
+        compile(open(path).read(), path, "exec")
+    with pytest.raises(ValueError):
+        scaffold.new("part", "My Board", folder=str(tmp_path))
