@@ -1,4 +1,4 @@
-"""casewright list | parts | info | check | build | render"""
+"""casewright list | parts | info | check | build | render | new"""
 import argparse
 import json
 import sys
@@ -39,6 +39,9 @@ def main(argv=None):
             p.add_argument("--bed", type=float, default=256.0, help="bed size in mm")
             p.add_argument("--no-stl", action="store_true")
             p.add_argument("--force", action="store_true", help="write files even when a check fails")
+    p = sub.add_parser("new", help="start a new part or design from a template")
+    p.add_argument("kind", choices=("part", "design"))
+    p.add_argument("key", help="lower-case words joined by hyphens, like my-board")
     a = ap.parse_args(argv)
 
     if a.cmd == "list":
@@ -74,6 +77,12 @@ def main(argv=None):
         r = {"images": render.views(casewright.registry.design(a.design, **_params(a.set)), a.out)}
         if not a.json:
             print("\n".join(r["images"]))
+    elif a.cmd == "new":
+        from casewright import scaffold
+        path = scaffold.new(a.kind, a.key)
+        r = {"file": path, "next": f"edit it, then: casewright {'parts' if a.kind == 'part' else 'check ' + a.key}"}
+        if not a.json:
+            print(f"wrote {path}\n{r['next']}")
     if a.json:
         print(json.dumps(r, indent=2))
     return 0 if (not isinstance(r, dict) or r.get("ok", True)) else 1
