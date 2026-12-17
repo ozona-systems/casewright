@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# one command for every worker (docs/process.md)
+set -euo pipefail
+cd "$(dirname "$0")"
+case "${1:-}" in
+  test) shift
+    if [ -z "${VIRTUAL_ENV:-}" ] && python3 -m venv .venv >/dev/null 2>&1 && [ -x .venv/bin/pip ]; then . .venv/bin/activate; fi
+    python3 -m pip install -q -e ".[dev]" 2>/dev/null || python3 -m pip install -q --break-system-packages -e ".[dev]"
+    python3 -m pytest -q -p no:cacheprovider "$@" ;;
+  *) echo "kami test (see docs/process.md)" ;;
+esac

@@ -1,0 +1,16 @@
+{
+  "_": "Every component this repo ships, and the paths that make it (docs/process.md \"Versions\").",
+  "repo": "ozona-systems/casewright",
+  "healthz": "",
+  "test": "ci/test.sh",
+  "test_here": "python3 -m pytest -q -p no:cacheprovider",
+  "components": {
+    "casewright": {
+      "title": "casewright",
+      "paths": [
+        "."
+      ],
+      "runs_on": "nas"
+    }
+  }
+}
