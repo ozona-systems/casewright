@@ -1,6 +1,6 @@
 # Add a part
 
-A part is one file in `src/casewright/parts/` that states dimensions. No geometry code.
+A part is one file in `src/casewright/parts/` that states dimensions. No geometry code. `casewright new part my-board` writes a blank one.
 
 ## Frame
 
@@ -48,11 +48,5 @@ For a display, also give `active`, the lit area, as `(x0, x1, y0, y1)`.
 
 1. Take dimensions from the maker's drawing and link it in `sources`.
 2. List anything you measured or estimated in `unverified`. It is shown to whoever builds a case on the part.
-3. Register it in `pyproject.toml`:
-
-```toml
-[project.entry-points."casewright.parts"]
-my-board = "casewright.parts.my_board:PART"
-```
-
+3. A file in `parts/` is found by being there. A part kept in another package is registered under the `casewright.parts` entry-point group.
 4. Add a test that pins the numbers a case depends on: hole positions, and where a hat lands on its board.
