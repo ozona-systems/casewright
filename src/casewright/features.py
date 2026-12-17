@@ -1,5 +1,7 @@
 """Case features that designs share. Each returns a solid to add to, or cut from, a part."""
-from manifold3d import Manifold
+import math
+
+from manifold3d import CrossSection, Manifold
 
 from .geom import box, prism_x, prism_y
 
@@ -35,3 +37,17 @@ def bead_x(y_face, out, z, x0, x1, height=0.5, proud=0.38):
 def bead_y(x_face, out, z, y0, y1, height=0.5, proud=0.38):
     """Snap bead running along y on a face at x = x_face (out = +1 when the face looks toward +x)."""
     return prism_y([(x_face - out * 0.05, z - height), (x_face + out * proud, z), (x_face - out * 0.05, z + height)], y0, y1)
+
+
+def kami_flower(cx, cy, radius):
+    """The kami flower, Ozona's mark, as a cross-section: an outer ring, six petal rings and a centre ring.
+    Line width is the mark's own (radius x 18 / 340). Extrude it and cut 0.5 mm deep to deboss."""
+    s, r = radius * 18 / 340, radius / 2
+
+    def ring(x, y, rr):
+        return (CrossSection.circle(rr + s / 2, 96) - CrossSection.circle(rr - s / 2, 96)).translate([x, y])
+
+    m = ring(cx, cy, radius) + ring(cx, cy, r)
+    for k in range(6):
+        m += ring(cx + r * math.cos(k * math.pi / 3), cy + r * math.sin(k * math.pi / 3), r)
+    return m
