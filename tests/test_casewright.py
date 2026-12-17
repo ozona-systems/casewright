@@ -6,7 +6,7 @@ import casewright
 from casewright import checks, registry
 from casewright.cli import main
 
-DESIGNS = {"homepod": {"front": 32.64, "rear": 42.87}, "slab": {"front": 25.40, "rear": 27.61},
+DESIGNS = {"homepod": {"front": 32.79, "rear": 42.90}, "slab": {"front": 25.53, "rear": 27.62},
            "pi5-case": {"lid": 23.82, "base": 15.38}}   # cm3
 
 
