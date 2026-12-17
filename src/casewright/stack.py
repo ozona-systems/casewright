@@ -58,7 +58,8 @@ class Stack:
         gap = self.gap + (self.gap_tolerance if tallest else 0.0)
         zt, zh = b.thickness, b.thickness + gap
         ox, oy = self.offset
-        p = {"board": slab(0, b.size[0], 0, b.size[1], b.corner_radius, 0, zt)}
+        p = {"board": slab(0, b.size[0], 0, b.size[1], b.corner_radius, 0, zt)
+             - union([Manifold.cylinder(zt + 2, b.hole_d / 2, b.hole_d / 2, 32).translate([x, y, -1]) for x, y in b.holes])}
         for f in b.features:
             if f.body:
                 x0, x1, y0, y1, z0, z1 = f.body
