@@ -1,0 +1,16 @@
+name: Case request
+description: Ask for a case for hardware that is already in the library.
+title: "Case: "
+labels: [design]
+body:
+  - type: input
+    id: hardware
+    attributes: { label: Hardware, placeholder: "Raspberry Pi 5 + HyperPixel 4.0 Square" }
+    validations: { required: true }
+  - type: textarea
+    id: use
+    attributes: { label: What is it for, description: "Where it sits, what must stay reachable, how it should feel." }
+    validations: { required: true }
+  - type: input
+    id: printer
+    attributes: { label: Printer and material, placeholder: "Bambu P1S, ASA" }

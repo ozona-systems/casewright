@@ -11,4 +11,4 @@ Parametric, checked, printable cases. A Python library and command line; no UI, 
 5. **Typed commit subjects**: `fix:` · `feat:` · `feat!:` · `docs:` · `test:` · `chore:` · `ci:` · `refactor:` · `perf:`.
 6. **Docs are short and plain**, written for an executive reader.
 
-How to add hardware or a case: `docs/adding-a-part.md`, `docs/adding-a-design.md`.
+How to add hardware or a case: `AGENTS.md`.

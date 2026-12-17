@@ -2,10 +2,21 @@
 # one command for every worker (docs/process.md)
 set -euo pipefail
 cd "$(dirname "$0")"
-case "${1:-}" in
-  test) shift
+
+inside() {   # run a command with the package installed: here when pip is present, otherwise in a container (the CI runners)
+  mkdir -p docs/img
+  if python3 -m pip --version >/dev/null 2>&1; then
     if [ -z "${VIRTUAL_ENV:-}" ] && python3 -m venv .venv >/dev/null 2>&1 && [ -x .venv/bin/pip ]; then . .venv/bin/activate; fi
     python3 -m pip install -q -e ".[dev]" 2>/dev/null || python3 -m pip install -q --break-system-packages -e ".[dev]"
-    python3 -m pytest -q -p no:cacheprovider "$@" ;;
-  *) echo "kami test (see docs/process.md)" ;;
+    "$@"
+  else
+    tar cf - --exclude .git --exclude .venv . | docker run --rm -i python:3.12-slim sh -c \
+      'mkdir /src && cd /src && tar xf - && pip install -q --root-user-action ignore -e ".[dev]" >&2 && "$@" >&2 && tar cf - docs/img' sh "$@" | tar xf -
+  fi
+}
+
+case "${1:-}" in
+  test) shift; inside python3 -m pytest -q -p no:cacheprovider "$@" ;;
+  images) inside python3 -m casewright.render docs/img ;;      # the pictures in the README, drawn from the designs
+  *) echo "kami test | images (see docs/process.md)" ;;
 esac
