@@ -9,7 +9,7 @@ card slot, buttons and screen in the right place.
   <img src="docs/img/slab_front.png" width="49%" alt="Slab: the same hardware in a flat hand-held case">
 </p>
 
-> **Status: early.** The two designs here pass every check but have not been test-printed yet. Print one and tell us
+> **Status: early.** The designs here pass every check but have not been test-printed yet. Print one and tell us
 > how it fits.
 
 ## Designs
@@ -18,6 +18,9 @@ card slot, buttons and screen in the right place.
 |---|---|---|---|
 | <img src="docs/img/homepod_rear.png" width="220" alt="Home pod, rear"> | **`homepod`** Standing desk or bedside pod. Leans back 12 degrees on a blunt foot, ports on the rear shoulder. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws, no supports |
 | <img src="docs/img/slab_rear.png" width="220" alt="Slab, underside"> | **`slab`** The same shell lying flat, rounded for the hand, on four low feet. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws, no supports; brim on the rear half |
+| <img src="docs/img/pi5-case_front.png" width="220" alt="Pi 5 case"> | **`pi5-case`** Pocketable case for a bare Pi 5. The board sits on pinned posts; the lid holds it down. Vents on top and both long sides. | Raspberry Pi 5 | Lid and base, no screws, no supports |
+
+Each carries the kami flower, our mark, debossed 0.5 mm. Build with `--set mark=0` to leave it off.
 
 <p align="center">
   <img src="docs/img/homepod_exploded.png" width="49%" alt="Home pod, exploded: front half, hardware, rear half">
