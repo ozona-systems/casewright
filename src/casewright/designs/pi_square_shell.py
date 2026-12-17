@@ -37,6 +37,9 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
     XI0, XI1 = min(-0.6, HP_X0 - SLIDE), B.size[0] + 0.5          # inner cavity
     YI0, YI1 = HP_Y0 - 2.0, max(B.size[1] + 3.1, HP_Y1 + SLIDE - 0.1)
     HW1 = -0.5
+    GUIDE = 0.4                               # room between the display's edges and the ribs that guide it
+    Z_GUIDE = stack.hat_z - 0.6               # the guides start just under the display
+    STOP = 0.2                                # room between the board's ends and the stops that locate it
     Z_LIP = STACK_MAX + 0.3                   # underside of the front lip
     Z_TOP = Z_LIP + 1.2
     FLAT = flat
@@ -71,6 +74,7 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
     def ydesk(z): return (sn * z - U_D) / cs
     W2P = [[1, 0, 0, 0], [0, sn, -cs, 0], [0, cs, sn, 0]]   # world -> pod
     P2W = [[1, 0, 0, 0], [0, sn, cs, 0], [0, -cs, sn, 0]]   # pod -> world (print/standing pose)
+    COIN = (36.0, 48.0)       # coin slot along the base seam (slab only)
     MARK_XY = (67.0, 30.0)    # centre of the mark on the rear face
     TABS = ((3.0, 9.5), (39.0, 49.0))   # rear-half wall tabs that carry the card-edge hooks
 
@@ -146,7 +150,20 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
         for k in range(14):
             x = 8 + 5.5 * k
             cut.append(box(x - 1.2, x + 1.2, YO0 - 1, YI0 + 0.01, 11.5, 16.0))
+        if FLAT:                                           # coin slot on the seam: a twist opens the case
+            cut.append(box(COIN[0], COIN[1], YO1 - 2.0, YO1 + 1, ZP - 0.01, ZP + 0.8))
         m -= union(cut + eases())
+        # guides around the display: eight short ribs leave GUIDE of room, so the glass sits square in the window
+        def lead(lo, hi, d):                             # rib profile along the slide: a 45-degree lead-in, then full depth
+            return [(lo, Z_GUIDE), (hi, Z_GUIDE + abs(hi - lo)), (hi, Z_LIP + 0.01), (lo, Z_LIP + 0.01)]
+        guides = []
+        for (y0, y1) in ((-18.0, -15.0), (37.0, 39.2)):
+            guides.append(prism_y(lead(XI0 - 0.61, HP_X0 - GUIDE, 1), y0, y1))
+            guides.append(prism_y(lead(XI1 + 0.01, HP_X1 + GUIDE, -1), y0, y1))
+        for (x0, x1) in ((5.0, 8.0), (70.0, 73.0)):
+            guides.append(prism_x(lead(YI0 - 0.01, HP_Y0 - GUIDE, 1), x0, x1))
+            guides.append(prism_x(lead(YI1 + 0.61, HP_Y1 + GUIDE, -1), x0, x1))
+        m = union([m] + guides)
         # ribs that hold the Pi down when the front goes on
         zc = PCB_T + 0.25
         r = [prism_y([(XI1 + 0.05, zc), (84.6, zc), (84.6, zc + 0.4), (XI1 + 0.05, zc + 1.4)], y0, y1) for (y0, y1) in ((19.0, 21.3), (36.9, 39.2))]
@@ -181,6 +198,8 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
         sdp = CrossSection([ccw([(12.5, ZP + 0.01), (35.5, ZP + 0.01), (35.5, -7.0), (20.5, -7.0)])])
         sd_ease = Manifold.hull_points([(XO0 - 0.02, y, z) for (y, z) in sdp.offset(0.9, JoinType.Miter, 4.0).to_polygons()[0]] +
                                        [(XO0 + 0.9, y, z) for (y, z) in sdp.to_polygons()[0]]) ^ box(-99, 199, -99, 199, -99, ZP)
+        if FLAT:
+            cut.append(box(COIN[0], COIN[1], YO1 - 2.0, YO1 + 1, ZP - 0.8, ZP + 0.01))
         if mark:
             cut.append(kami_flower(MARK_XY[0], MARK_XY[1], mark).extrude(0.6).translate([0, 0, ZPI - 0.1]))
         m -= union(cut + eases()[:3] + [sd_ease])
@@ -201,8 +220,11 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
         tabs = []
         for (y0, y1) in TABS:
             tabs.append(P ^ box(-99, XI0, -99, 199, -99, 99) ^ prism_x([(y0, -3.0), (y0, 3.6), (y1, 3.6), (y1 + 2.6, 1.0), (y1 + 2.6, -3.0)], -99, 99))
+            tabs.append(box(XI0 - 0.05, -STOP, y0 + 1.7, y1 - 1.2, -3.0, zc + 1.45))          # stop: the board's card end butts this
             ov = 0.4 if y0 < 20 else 0.55
-            tabs.append(prism_y([(XI0 - 0.05, zc), (ov, zc), (ov, zc + 0.4), (XI0 - 0.05, zc + 1.45)], y0 + 1.7, y1 - 1.2))
+            tabs.append(prism_y([(-STOP - 0.05, zc), (ov, zc), (ov, zc + 0.4), (-STOP - 0.05, zc + 1.45)], y0 + 1.7, y1 - 1.2))
+        for (y0, y1) in ((19.2, 21.2), (37.1, 39.1)):                 # stops: the board's USB end butts these
+            add.append(box(B.size[0] + STOP, XI1 + 0.1, y0, y1, -0.01, PCB_T))
         feats = union(add) ^ (box(-999, 999, -999, 999, -99, -1.8) + slab(XI0 + 0.12, XI1 - 0.12, YI0, YI1 - 0.12, RI, -1.81, 99))
         feet = []
         if FLAT:                                           # four low feet so the rear grille can breathe when it lies on a desk
