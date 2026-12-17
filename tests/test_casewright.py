@@ -6,7 +6,8 @@ import casewright
 from casewright import checks, registry
 from casewright.cli import main
 
-DESIGNS = {"homepod": {"front": 32.6, "rear": 42.0}, "slab": {"front": 25.4, "rear": 26.8}}   # cm3
+DESIGNS = {"homepod": {"front": 32.64, "rear": 42.87}, "slab": {"front": 25.40, "rear": 27.61},
+           "pi5-case": {"lid": 23.82, "base": 15.38}}   # cm3
 
 
 def test_library_is_found():
@@ -44,6 +45,13 @@ def test_build_writes_a_plate_that_fits(tmp_path):
     assert r["ok"] and r["files"]["objects"] == 4 and r["files"]["fits_bed"]
     assert (tmp_path / "homepod_x2.3mf").stat().st_size > 100_000
     assert any("calipers" in c for c in r["caveats"])
+
+
+def test_the_mark_is_optional():
+    for key in DESIGNS:
+        plain = registry.design(key, mark=0.0)
+        assert not [r for r in checks.run(plain) if not r.ok]
+        assert sum(m.volume() for m in plain.parts().values()) != pytest.approx(sum(m.volume() for m in registry.design(key).parts().values()), abs=1)
 
 
 def test_parameters():
