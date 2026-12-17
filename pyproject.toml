@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Parametric, checked, printable cases for single-board computers and the boards that stack on them."
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Ozona Systems" }]
 keywords = ["3d-printing", "enclosure", "raspberry-pi", "cad", "parametric"]
 classifiers = [
@@ -26,16 +26,6 @@ test = ["pytest>=8", "pillow>=10"]
 
 [project.scripts]
 casewright = "casewright.cli:main"
-
-# Parts and designs are found through entry points, so another package can add its own
-# by declaring the same groups. See docs/adding-a-part.md and docs/adding-a-design.md.
-[project.entry-points."casewright.parts"]
-raspberry-pi-5 = "casewright.parts.raspberry_pi_5:PART"
-hyperpixel4-square = "casewright.parts.hyperpixel4_square:PART"
-
-[project.entry-points."casewright.designs"]
-homepod = "casewright.designs.pi_square_shell:HomePod"
-slab = "casewright.designs.pi_square_shell:Slab"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/casewright"]
