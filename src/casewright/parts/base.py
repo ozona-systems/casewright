@@ -31,6 +31,7 @@ class Part:
     holes: tuple                   # mounting hole centres (x, y)
     features: tuple = ()
     corner_radius: float = 0.0
+    hole_d: float = 2.7            # mounting hole diameter
     pcb_thickness: float | None = None   # hats only, when the part is thicker than its PCB
     active: tuple | None = None    # displays only: lit area (x0, x1, y0, y1)
     sources: tuple = ()            # where each dimension comes from
