@@ -71,7 +71,7 @@ def _label(im, text):
     try:
         f = ImageFont.truetype("DejaVuSans-Bold.ttf", 26)
     except OSError:
-        f = ImageFont.load_default()
+        f = ImageFont.load_default(26)
     d.rectangle([0, 0, im.width, 46], fill=(30, 30, 30)); d.text((16, 9), text, fill=(255, 255, 255), font=f)
     return im
 
@@ -92,3 +92,12 @@ def views(design, out, size=(1100, 900)):
         p = os.path.join(out, f"{design.key}_{name}.png")
         _label(draw(items, az, el, *size), f"{design.title} - {name}").save(p); files.append(p)
     return files
+
+
+if __name__ == "__main__":      # python -m casewright.render OUT: every design, for the docs
+    import sys
+
+    from . import registry
+
+    for key in sorted(registry.designs()):
+        print("\n".join(views(registry.design(key), sys.argv[1])))
