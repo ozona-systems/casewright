@@ -1,0 +1,64 @@
+import json
+
+import pytest
+
+import casewright
+from casewright import checks, registry
+from casewright.cli import main
+
+DESIGNS = {"homepod": {"front": 32.6, "rear": 42.0}, "slab": {"front": 25.4, "rear": 26.8}}   # cm3
+
+
+def test_library_is_found():
+    assert set(DESIGNS) <= set(registry.designs())
+    assert {"raspberry-pi-5", "hyperpixel4-square"} <= set(registry.parts())
+
+
+def test_hat_lines_up_on_the_mounting_holes():
+    s = registry.design("homepod").stack
+    assert s.offset == pytest.approx((-0.5, -25.0))        # 0.5 past the card end, 25.0 past the HDMI edge, 3.0 past the header edge
+    assert s.hat_rect == pytest.approx((-0.5, 83.5, -25.0, 59.0))
+    assert (s.top, s.top_max) == pytest.approx((22.0, 22.8))
+
+
+@pytest.mark.parametrize("key", DESIGNS)
+def test_design_passes_every_check(key):
+    d = registry.design(key)
+    failed = [r for r in checks.run(d) if not r.ok]
+    assert not failed, failed
+    for name, cm3 in DESIGNS[key].items():
+        assert d.parts()[name].volume() / 1000 == pytest.approx(cm3, abs=0.06)
+
+
+def test_a_blocked_port_fails():
+    from casewright.geom import box
+
+    d = registry.design("slab")
+    d._parts = {**d.parts(), "front": d.parts()["front"] + box(86, 90, 24, 34, 3, 12)}   # plastic across the USB 3 opening
+    failed = [r.name for r in checks.run(d) if not r.ok]
+    assert "Open: USB 3 stack" in failed
+
+
+def test_build_writes_a_plate_that_fits(tmp_path):
+    r = casewright.build("homepod", out=str(tmp_path), copies=2)
+    assert r["ok"] and r["files"]["objects"] == 4 and r["files"]["fits_bed"]
+    assert (tmp_path / "homepod_x2.3mf").stat().st_size > 100_000
+    assert any("calipers" in c for c in r["caveats"])
+
+
+def test_parameters():
+    with pytest.raises(TypeError):
+        registry.design("homepod", colour=1)
+    assert not registry.design("homepod", lean=15.0).is_default
+
+
+def test_cli_json(capsys):
+    assert main(["--json", "list"]) == 0
+    assert {d["key"] for d in json.loads(capsys.readouterr().out)} >= set(DESIGNS)
+
+
+def test_documented_example_design():
+    from example_tray import Tray
+
+    failed = [r for r in checks.run(Tray()) if not r.ok]
+    assert not failed, failed
