@@ -6,9 +6,14 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
-    runs-on: [self-hosted, linux, deimos]
+    # Private, it runs on our own runner. Public, on GitHub's (free for public repos), so outside pull requests never
+    # touch our hardware.
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted", "linux", "deimos"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
