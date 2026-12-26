@@ -9,7 +9,7 @@ description = "Parametric, checked, printable cases for single-board computers a
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-authors = [{ name = "Ozona Systems" }]
+authors = [{ name = "Ozona Systems", email = "kyle@ozona.systems" }]
 keywords = ["3d-printing", "enclosure", "raspberry-pi", "cad", "parametric"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -21,7 +21,7 @@ dependencies = ["manifold3d>=3.0", "trimesh>=4.0", "numpy>=1.24", "networkx>=3.0
 
 [project.optional-dependencies]
 render = ["pillow>=10"]
-dev = ["pytest>=8", "pillow>=10"]
+dev = ["pytest>=8", "pillow>=10", "opencv-python-headless>=4.8"]
 test = ["pytest>=8", "pillow>=10"]
 
 [project.scripts]
