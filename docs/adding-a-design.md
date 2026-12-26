@@ -60,6 +60,5 @@ Add your own for anything the design relies on: that a snap engages, that a boar
 ## Rules
 
 1. Model the fit, not the outline. Clearances come from the stack, including its tolerance.
-2. No supports. Say how each part prints in `print_notes`.
-3. A design that has not been printed says so in the README table.
-4. Run `casewright check <key>`. A file in `designs/` is found by being there. A design kept in another package is registered under the `casewright.designs` entry-point group.
+2. Avoid supports. Say how each part prints, and any support it needs, in `print_notes`.
+3. Run `casewright check <key>`. A file in `designs/` is found by being there. A design kept in another package is registered under the `casewright.designs` entry-point group.
