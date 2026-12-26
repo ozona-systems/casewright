@@ -23,14 +23,15 @@ Format and frame: `docs/adding-a-part.md`.
 2. Read every hardware dimension from `self.stack`. Do not retype them.
 3. `casewright --json check <key>` until `"ok": true`. Each failed check names what is blocked or touching.
 4. `casewright render <key> -o out` and look at the PNGs.
-5. Add the design to the table in `README.md`.
+5. Add the design under Designs in `README.md`, copying another one's block. Its pictures are `docs/img/<key>-dark.svg` and
+   `<key>-light.svg`, and CI draws them.
 
 Contract and helpers: `docs/adding-a-design.md`, `src/casewright/geom.py`, `src/casewright/features.py`.
 
 ## Before you open a pull request
 
 - `./kami test` passes.
-- Leave `docs/img/` alone. CI redraws it from the designs.
+- Leave the pictures in `docs/img/` alone. CI redraws them from the designs with `docs/img/draw.py`.
 - The pull request says where each dimension came from and whether anything was printed.
 - One part or one design per pull request. Typed commit subject: `feat(parts): ...`, `feat(designs): ...`, `fix: ...`.
 
