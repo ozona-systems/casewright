@@ -1,40 +1,87 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.svg">
+    <img src="docs/img/hero-light.svg" width="100%" alt="casewright: printable cases for single-board computers, showing a case opening around a Raspberry Pi and its screen">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ozona-systems/casewright/actions/workflows/test.yml"><img src="https://github.com/ozona-systems/casewright/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-21495a" alt="Python 3.11 or newer">
+  <img src="https://img.shields.io/badge/output-3MF_and_STL-b85a4c" alt="Output: 3MF and STL">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f6470" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#designs">Designs</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#print-settings">Print settings</a> ·
+  <a href="#command-line">Command line</a> ·
+  <a href="#python">Python</a> ·
+  <a href="#add-your-own">Add your own</a>
+</p>
+
 # casewright
 
 Printable cases for single-board computers and the boards that stack on them, generated from code and checked before
 anything is printed. Describe the hardware once, from the maker's drawing, and every case built on it gets its ports,
 card slot, buttons and screen in the right place.
 
+```sh
+pip install git+https://github.com/ozona-systems/casewright
+casewright build homepod
+```
+
+## Designs
+
+### Home pod
+
 <p align="center">
-  <img src="docs/img/homepod_front.png" width="49%" alt="Home pod: a Raspberry Pi 5 and square display in a standing two-part case">
-  <img src="docs/img/slab_front.png" width="49%" alt="Slab: the same hardware in a flat hand-held case">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/homepod-dark.svg">
+    <img src="docs/img/homepod-light.svg" width="100%" alt="Home pod from the front, from the back and taken apart">
+  </picture>
 </p>
+
+A standing desk or bedside pod for a **Raspberry Pi 5 + HyperPixel 4.0 Square**. It leans back 12 degrees on a blunt
+foot, with the ports on the rear shoulder. Two halves, no screws. `casewright build homepod`
+
+### Slab
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/slab-dark.svg">
+    <img src="docs/img/slab-light.svg" width="100%" alt="Slab from the front, from the back and taken apart">
+  </picture>
+</p>
+
+The same shell lying flat for a **Raspberry Pi 5 + HyperPixel 4.0 Square**, rounded for the hand, on four low feet.
+Two halves, no screws. `casewright build slab`
+
+### Pi 5 case
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/pi5-case-dark.svg">
+    <img src="docs/img/pi5-case-light.svg" width="100%" alt="Pi 5 case from the front, from the back and taken apart">
+  </picture>
+</p>
+
+A pocketable case for a bare **Raspberry Pi 5**. The board sits on pinned posts and the lid holds it down, with vents
+on top and both long sides. Lid and base, no screws, no supports. `casewright build pi5-case`
 
 The Raspberry Pi 5 + HyperPixel shell has been refined over several rounds of real prints in ASA on a Bambu P1S.
 Printed one? [Tell us how it fits](CONTRIBUTING.md).
 
-## Designs
+Each case carries the kami flower, our mark, debossed 0.5 mm. Build with `--set mark=0` to leave it off.
 
-| | Design | For | How it prints |
-|---|---|---|---|
-| <img src="docs/img/homepod_rear.png" width="220" alt="Home pod, rear"> | **`homepod`** Standing desk or bedside pod. Leans back 12 degrees on a blunt foot, ports on the rear shoulder. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws; support under the rear half's plug opening |
-| <img src="docs/img/slab_rear.png" width="220" alt="Slab, underside"> | **`slab`** The same shell lying flat, rounded for the hand, on four low feet. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws; brim on the rear half, support under its plug opening |
-| <img src="docs/img/pi5-case_front.png" width="220" alt="Pi 5 case"> | **`pi5-case`** Pocketable case for a bare Pi 5. The board sits on pinned posts; the lid holds it down. Vents on top and both long sides. | Raspberry Pi 5 | Lid and base, no screws, no supports |
+## Install
 
-Each carries the kami flower, our mark, debossed 0.5 mm. Build with `--set mark=0` to leave it off.
+```sh
+pip install git+https://github.com/ozona-systems/casewright
+```
 
-<p align="center">
-  <img src="docs/img/homepod_exploded.png" width="49%" alt="Home pod, exploded: front half, hardware, rear half">
-  <img src="docs/img/slab_exploded.png" width="49%" alt="Slab, exploded">
-</p>
-
-<p align="center">
-  <img src="docs/img/slab_inside.png" width="60%" alt="Slab, rear half from the inside: solid shoulder, ribs and air channels behind the screen">
-</p>
-
-Inside the rear half: a solid shoulder around the plugs, then ribs with air channels between them that lead to the
-exhaust slots.
-
-These pictures are drawn from the designs on every change, so they always match the files you print.
+Python 3.11 or newer. No CAD program needed.
 
 ## Print settings
 
@@ -49,19 +96,18 @@ The parts load already turned the way they print.
 
 ## What the prints taught us
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/section-dark.svg">
+    <img src="docs/img/section-light.svg" width="100%" alt="The slab cut through its USB jacks: the case stays clear of the space a plug needs">
+  </picture>
+</p>
+
 - **Connectors need 1 mm all round.** At 0.4 mm the USB jacks held the halves apart and the corner cracked. `casewright check` now
   fails a Pi 5 design that leaves less.
 - **One opening for a row of jacks.** The posts between them broke and got in the way.
 - **A 0.15 mm lap prints as no gap.** The halves now have 0.25 mm, with short snap beads.
 - **Thicken from the inside.** The slope behind the screen keeps its shape and is solid where it used to snap.
-
-## Install
-
-```sh
-pip install git+https://github.com/ozona-systems/casewright
-```
-
-Python 3.11 or newer. No CAD program needed.
 
 ## Command line
 
@@ -102,14 +148,12 @@ Every command takes `--json` and prints the same report, so an agent or another 
 
 ## How it works
 
-```mermaid
-flowchart LR
-  P["Parts<br>dimensions from the makers' drawings"] --> S["Stack<br>what is mounted on what"]
-  S --> D["Design<br>the plastic"]
-  D --> C{"Checks"}
-  C -->|pass| F["3MF and STL"]
-  C -->|fail| R["What is blocked or touching"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/steps-dark.svg">
+    <img src="docs/img/steps-light.svg" width="100%" alt="Parts go into a stack, a design is built around the stack, and the checks decide whether it can be printed">
+  </picture>
+</p>
 
 - **Parts** are data: outline, mounting holes, and for each connector the space it takes and the space that must stay
   open to use it. No geometry code.
@@ -148,9 +192,16 @@ New boards, HATs, shields, displays and cases are all welcome, and so are fit re
 
 ## About
 
+<a href="https://ozona.systems">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/ozona-dark.svg">
+    <img src="docs/img/ozona-light.svg" width="272" alt="Ozona Systems">
+  </picture>
+</a>
+
 casewright is built and maintained by [Ozona Systems](https://ozona.systems), a software and hardware research and
 development group in Austin, Texas. We use it to make the enclosures for Homebase and Outspan hardware, our apps for
-the home and the road.
+the home and the road. Questions: [kyle@ozona.systems](mailto:kyle@ozona.systems).
 
 Raspberry Pi is a trademark of Raspberry Pi Ltd. HyperPixel is a product of Pimoroni Ltd. This project isn't
 affiliated with or endorsed by either.

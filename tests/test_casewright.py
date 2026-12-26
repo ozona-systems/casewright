@@ -91,3 +91,19 @@ def test_new_part_and_design_start_from_templates(tmp_path):
         compile(open(path).read(), path, "exec")
     with pytest.raises(ValueError):
         scaffold.new("part", "My Board", folder=str(tmp_path))
+
+
+def test_readme_links_go_somewhere():
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).parents[1]
+    text = (root / "README.md").read_text()
+    for to in re.findall(r"\]\(([^)#]+)[^)]*\)", text) + re.findall(r'(?:src|srcset|href)="([^"#]+)', text):
+        drawn = re.fullmatch(r"docs/img/(.+)-(?:dark|light)\.svg", to)      # CI draws these after the push
+        if drawn:
+            assert drawn[1] in {"hero", "steps", "section", "ozona", *registry.designs()}, to
+        else:
+            assert to.startswith(("https://", "mailto:")) or (root / to).exists(), to
+    for key in registry.designs():
+        assert f"docs/img/{key}-dark.svg" in text, f"{key} isn't in the README"
