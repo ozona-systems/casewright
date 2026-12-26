@@ -17,6 +17,6 @@ inside() {   # run a command with the package installed: here when pip is presen
 
 case "${1:-}" in
   test) shift; inside python3 -m pytest -q -p no:cacheprovider "$@" ;;
-  images) inside python3 -m casewright.render docs/img ;;      # the pictures in the README, drawn from the designs
+  images) inside python3 docs/img/draw.py ;;      # the pictures in the README, drawn from the designs
   *) echo "kami test | images (see docs/process.md)" ;;
 esac
