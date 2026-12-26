@@ -9,15 +9,15 @@ card slot, buttons and screen in the right place.
   <img src="docs/img/slab_front.png" width="49%" alt="Slab: the same hardware in a flat hand-held case">
 </p>
 
-> **Status: early.** The designs here pass every check but have not been test-printed yet. Print one and tell us
-> how it fits.
+The Raspberry Pi 5 + HyperPixel shell has been refined over several rounds of real prints in ASA on a Bambu P1S.
+Printed one? [Tell us how it fits](CONTRIBUTING.md).
 
 ## Designs
 
 | | Design | For | How it prints |
 |---|---|---|---|
-| <img src="docs/img/homepod_rear.png" width="220" alt="Home pod, rear"> | **`homepod`** Standing desk or bedside pod. Leans back 12 degrees on a blunt foot, ports on the rear shoulder. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws, no supports |
-| <img src="docs/img/slab_rear.png" width="220" alt="Slab, underside"> | **`slab`** The same shell lying flat, rounded for the hand, on four low feet. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws, no supports; brim on the rear half |
+| <img src="docs/img/homepod_rear.png" width="220" alt="Home pod, rear"> | **`homepod`** Standing desk or bedside pod. Leans back 12 degrees on a blunt foot, ports on the rear shoulder. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws |
+| <img src="docs/img/slab_rear.png" width="220" alt="Slab, underside"> | **`slab`** The same shell lying flat, rounded for the hand, on four low feet. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws; brim on the rear half, support under its plug opening |
 | <img src="docs/img/pi5-case_front.png" width="220" alt="Pi 5 case"> | **`pi5-case`** Pocketable case for a bare Pi 5. The board sits on pinned posts; the lid holds it down. Vents on top and both long sides. | Raspberry Pi 5 | Lid and base, no screws, no supports |
 
 Each carries the kami flower, our mark, debossed 0.5 mm. Build with `--set mark=0` to leave it off.
@@ -27,12 +27,37 @@ Each carries the kami flower, our mark, debossed 0.5 mm. Build with `--set mark=
   <img src="docs/img/slab_exploded.png" width="49%" alt="Slab, exploded">
 </p>
 
+<p align="center">
+  <img src="docs/img/slab_inside.png" width="60%" alt="Slab, rear half from the inside: solid shoulder, ribs and air channels behind the screen">
+</p>
+
+Inside the rear half: a solid shoulder around the plugs, then ribs with air channels between them that lead to the
+exhaust slots.
+
 These pictures are drawn from the designs on every change, so they always match the files you print.
+
+## Print settings
+
+| | |
+|---|---|
+| Material | ASA or PETG |
+| Nozzle, layers | 0.4 mm, 0.2 mm |
+| Walls, infill | 6 walls and 40% gyroid for the home pod and slab; 4 walls for the Pi 5 case |
+| Slab, rear half | 5 mm brim, and support under the top edge of the plug opening |
+
+The parts load already turned the way they print.
+
+## What the prints taught us
+
+- **Connectors need 1 mm all round.** At 0.4 mm the USB jacks held the halves apart and the corner cracked.
+- **One opening for a row of jacks.** The posts between them broke and got in the way.
+- **A 0.15 mm lap prints as no gap.** The halves now have 0.25 mm, with short snap beads.
+- **Thicken from the inside.** The slope behind the screen keeps its shape and is solid where it used to snap.
 
 ## Install
 
 ```sh
-pip install casewright
+pip install git+https://github.com/ozona-systems/casewright
 ```
 
 Python 3.11 or newer. No CAD program needed.
@@ -51,12 +76,12 @@ The 3MF opens in Bambu Studio, OrcaSlicer or PrusaSlicer with the parts already 
 
 ```
 $ casewright check homepod
-  ok    front: one watertight solid  (1 body, 32.6 cm3)
+  ok    front: one watertight solid  (1 body, 34.3 cm3)
   ok    Clears the hardware at the tallest stack  (no contact)
   ok    Open: USB-C plug and cable  (clear)
   ok    Open: microSD card path  (clear)
   ok    Front half slides straight on  (touches nothing until the last 2 mm, then the snap beads engage)
-  ok    Stays put when the top of the screen is pressed  (tips at about 61 g; assembled mass about 180 g)
+  ok    Stays put when the top of the screen is pressed  (tips at about 62 g; assembled mass about 184 g)
   ...
 ```
 

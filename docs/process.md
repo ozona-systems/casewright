@@ -1,8 +1,7 @@
 # How we work
 
-This project follows kami's loop exactly: see `kyleprier/kami` `docs/process.md`. What this project does differently:
-
-- There is no UI, so no mockups. A design is reviewed from `casewright render` views and its check report.
-- A design is not called proven until it has been printed and fitted. The README table says which have.
-- Nothing is deployed. A release is a tag and a package on PyPI.
-- The pictures in the README are drawn by CI (`./kami images`) whenever the code changes. Do not edit them by hand.
+- **Review:** a design is reviewed from its `casewright render` views and its check report. The pull request says whether it has been printed, on what printer and in what material.
+- **Test:** `./kami test` runs the suite the way CI does.
+- **Commit:** typed subjects (`feat(designs): ...`, `fix: ...`, `docs: ...`). One part or one design per pull request.
+- **Release:** a version tag. Nothing is deployed.
+- **Pictures:** CI draws the README pictures from the designs (`./kami images`) whenever the code changes. Do not edit them by hand.
