@@ -23,7 +23,7 @@ Format and frame: `docs/adding-a-part.md`.
 2. Read every hardware dimension from `self.stack`. Do not retype them.
 3. `casewright --json check <key>` until `"ok": true`. Each failed check names what is blocked or touching.
 4. `casewright render <key> -o out` and look at the PNGs.
-5. Add the design to the table in `README.md`, marked as not yet printed.
+5. Add the design to the table in `README.md`.
 
 Contract and helpers: `docs/adding-a-design.md`, `src/casewright/geom.py`, `src/casewright/features.py`.
 
