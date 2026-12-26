@@ -1,7 +1,7 @@
 """Two-half snap shell for a Raspberry Pi-footprint board under a square display hat.
 
 One body, two designs: HomePod leans back on a foot (desk or bedside), Slab lies flat or is carried.
-Front half prints face-down, rear half prints standing; no screws, no supports.
+Front half prints face-down, rear half prints standing; no screws.
 
 Frame: the board's (x along the long edge from the card end, y from the USB-C/HDMI edge to the
 header edge, z = 0 under the board, +z toward the screen)."""
@@ -32,7 +32,7 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
     ETH_Y, USB3_Y, USB2_Y = (B.feature(n).at for n in ("ethernet", "usb3", "usb2"))
     HP_X0, HP_X1, HP_Y0, HP_Y1 = stack.hat_rect
     STACK, STACK_MAX = stack.top, stack.top_max
-    TG, GAP = 1.3, 0.15                       # tongue thickness, lap clearance
+    TG, GAP = 1.3, 0.25                       # tongue thickness, lap clearance (0.15 printed as none)
     SLIDE = 0.7                               # the front half slides on past the hat's edges with this much room
     XI0, XI1 = min(-0.6, HP_X0 - SLIDE), B.size[0] + 0.5          # inner cavity
     YI0, YI1 = HP_Y0 - 2.0, max(B.size[1] + 3.1, HP_Y1 + SLIDE - 0.1)
@@ -41,7 +41,7 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
     Z_GUIDE = stack.hat_z - 0.6               # the guides start just under the display
     STOP = 0.2                                # room between the board's ends and the stops that locate it
     Z_LIP = STACK_MAX + 0.3                   # underside of the front lip
-    Z_TOP = Z_LIP + 1.2
+    Z_TOP = Z_LIP + 2.0             # the bezel over the glass: ten layers, not six
     FLAT = flat
     T = wall
     XO0, XO1, YO0, YO1 = XI0 - T, XI1 + T, YI0 - T, YI1 + T
@@ -65,6 +65,12 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
     RR = 9.0                  # rear corner radius
     U_D = -cs * (YO1 if FLAT else YI1 + T) + sn * ZPI                   # desk plane (world height)
     def w(y, z): return (sn * y + cs * z, -cs * y + sn * z)          # pod (y,z) -> world (depth, height)
+    JACKS = (ETH_Y - 8.9, USB2_Y + 7.6)                  # one opening for Ethernet and both USB stacks, 1 mm clear each side (0.4 held the halves apart in print)
+    JACK_Z = PCB_T + 16.0 + 2.0                          # 2 mm over the jacks' tops: a board sitting high must not land the wall on them
+    # The shoulder and upper back are thickened on the inside, up to FIN_Z (just under the display's flex). The rear half
+    # prints standing, so the added plastic hangs from the shell: it grows from nothing at FIN_Y at FIN_K (52 degrees), no faster.
+    RIB_Y = -10.0             # above here (toward the top) the thickening is ribs, below it is solid
+    FIN_Y, FIN_Z, FIN_K = HW1 - 0.7, 13.8, 1.3   # 3.7 behind the display for its flex and touch controller, wherever they sit
     def zprof(y):                                        # rear outer surface (without the foot), pod z at pod y
         if y >= SH0: return ZPI
         if y <= SH1:
@@ -78,12 +84,12 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
     MARK_XY = (67.0, 30.0)    # centre of the mark on the rear face
     TABS = ((3.0, 9.5), (39.0, 49.0))   # rear-half wall tabs that carry the card-edge hooks
 
-    def loft(inset=0.0, foot=True):
+    def loft(inset=0.0, foot=True, flatback=False):
         """body that follows the hardware: sections stacked up the pod, rear corners rounded at every height"""
         ys = [YI1 + 30 - 0.5 * k for k in range(0, 400) if YI1 + 30 - 0.5 * k > YO0 - 0.01]
         secs = []
         for y in ys:
-            Y, Z = w(y, zprof(y))
+            Y, Z = w(y, ZPI if flatback else zprof(y))
             if foot and Z < U_D + FOOT_H:
                 t = max((Z - U_D - TOE) / (FOOT_H - TOE), 0.0); Y -= FOOT_E * (1 - t) ** 2      # blunt toe, then a curve up into the body
             if FLAT and inset == 0:
@@ -95,8 +101,7 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
         return union(parts).transform(W2P) ^ Manifold.cube([400, 400, 400]).translate([-200, -200, U_D + (inset if inset else 0)]).transform(W2P)
 
     def eases():
-        e = [ease(XO1, 1, ETH_Y - 8.35, ETH_Y + 8.35, 1.0, PCB_T + 13.6 + 0.8)]
-        e += [ease(XO1, 1, uy - 7.0, uy + 7.0, 1.0, PCB_T + 16.0 + 0.8) for uy in (USB3_Y, USB2_Y)]
+        e = [ease(XO1, 1, JACKS[0], JACKS[1], 1.0, JACK_Z)]
         e.append(ease(XO0, -1, 12.2, 26.5, 1.0, 8.0))
         return e
 
@@ -113,34 +118,33 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         return sorted(set(keep), key=lambda p: np.arctan2(p[1] - cy, p[0] - cx))
 
-    def body():
+    def body(flatback=False):
         yb = YO1 if FLAT else 100
         pts = [(x, y, -60.0) for (x, y) in outline(XO0, XO1, YO0, yb, RO, FLAT)]
         for inset, depth in EDGE:                              # 3 mm round-over, finished so it still prints face-down
             pts += [(x, y, Z_TOP - depth) for (x, y) in outline(XO0 + inset, XO1 - inset, YO0 + inset, yb - inset, RO - inset, FLAT)]
         p = Manifold.hull_points(pts)
-        return p ^ loft()
+        return p ^ loft(flatback=flatback)
 
     def front():
         P = body()
         m = (P ^ box(-99, 199, -99, 199, ZP, 99)) + (P ^ box(-99, 199, -99, YI0, -99, ZP + 0.01))
         m += slabI(-1.5, ZP + 0.01, TG) ^ box(-99, 199, YI0 - 0.01, 199, -99, 99) ^ P  # tongue (sides + base)
         # snap beads on the tongue
-        zb, h, p = -0.55, 0.5, 0.38
+        zb, h, p = -0.55, 0.5, 0.37                       # 0.12 over the gap, on four short beads: the first print's long beads at 0.23 would not close
         xl, xr, yb = XI0 - TG, XI1 + TG, YI1 + TG
         add = [prism_y([(xl + 0.05, zb - h), (xl - p, zb), (xl + 0.05, zb + h)], 50.5, 55),
                prism_y([(xl + 0.05, zb - h), (xl - p, zb), (xl + 0.05, zb + h)], 35.8, 38.6),
                prism_y([(xr - 0.05, zb - h), (xr + p, zb), (xr - 0.05, zb + h)], 0.5, 54),
-               prism_x([(yb - 0.05, zb - h), (yb + p, zb), (yb - 0.05, zb + h)], 15, 70)]
+               prism_x([(yb - 0.05, zb - h), (yb + p, zb), (yb - 0.05, zb + h)], 14, 26),
+               prism_x([(yb - 0.05, zb - h), (yb + p, zb), (yb - 0.05, zb + h)], 59, 71)]
         m = union([m] + add) ^ (P + box(-99, 199, 0, 199, -3, 99))
         cut = [slabI(-60, Z_LIP), box(XI0 - 0.6, XI1, YI0, YI1 + 0.6, 12.0, Z_LIP)]
         x0, x1, y0, y1 = WIN
         cut.append(box(x0, x1, y0, y1, Z_LIP - 1, Z_TOP + 1))
         cut.append(window_bevel(x0, x1, y0, y1, Z_TOP))
         # USB / Ethernet notches, open at the parting line
-        cut.append(box(XI1 - 0.01, XO1 + 1, ETH_Y - 8.35, ETH_Y + 8.35, -2, PCB_T + 13.6 + 0.8))
-        for uy in (USB3_Y, USB2_Y):
-            cut.append(box(XI1 - 0.01, XO1 + 1, uy - 7.0, uy + 7.0, -2, PCB_T + 16.0 + 0.8))
+        cut.append(box(XI1 - 0.01, XO1 + 1, JACKS[0], JACKS[1], -2, JACK_Z))
         # SD card + power button / LED
         cut.append(box(XO0 - 1, XI0 + 0.01, 12.2, 35.5, -2, ZP + 0.01))
         cut.append(box(XO0 - 1, XI0 + 0.01, 12.2, 26.5, ZP - 0.1, 8.0))
@@ -163,19 +167,15 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
         for (x0, x1) in ((5.0, 8.0), (70.0, 73.0)):
             guides.append(prism_x(lead(YI0 - 0.01, HP_Y0 - GUIDE, 1), x0, x1))
             guides.append(prism_x(lead(YI1 + 0.61, HP_Y1 + GUIDE, -1), x0, x1))
-        m = union([m] + guides)
-        # ribs that hold the Pi down when the front goes on
-        zc = PCB_T + 0.25
-        r = [prism_y([(XI1 + 0.05, zc), (84.6, zc), (84.6, zc + 0.4), (XI1 + 0.05, zc + 1.4)], y0, y1) for (y0, y1) in ((19.0, 21.3), (36.9, 39.2))]
-        return union([m] + r)
+        return union([m] + guides)
 
     def rear():
         P = body()
         ycross = next(y / 100 for y in range(int(SH0 * 100), int(SH1 * 100), -1) if zprof(y / 100) >= ZP)   # shoulder passes the parting line here
         shell = P - (loft(WALL_R, foot=False) ^ box(XI0, XI1, -99, YI1, -99, 99))
-        m = shell ^ (box(-99, 199, YI0 + 0.15, 199, -99, ZP) + (slab(XI0 + 0.15, XI1 - 0.15, YI0 + 0.15, YI1, RI, ZP - 0.01, 99) ^ box(-99, 199, -99, ycross + 0.3, -99, 99)))
+        m = shell ^ (box(-99, 199, YI0 + 0.15, 199, -99, ZP) + (slab(XI0 + 0.15, XI1 - 0.15, YI0 + 0.15, YI1, RI, ZP - 0.01, 99) ^ box(-99, 199, -99, FIN_Y, -99, 99)))   # was ycross + 0.3, which pared the shell to a feather edge where the slope crosses the seam
         cut = [slabI(-1.8, ZP + 0.01, TG + GAP) - slabI(-1.9, ZP + 0.1)]
-        zb, h, d = -0.55, 0.65, 0.5
+        zb, h, d = -0.55, 0.65, 0.55
         gx0, gx1, gy1 = XI0 - TG - GAP, XI1 + TG + GAP, YI1 + TG + GAP
         cut += [prism_y([(gx0 + 0.05, zb - h), (gx0 - d, zb), (gx0 + 0.05, zb + h)], -22, 56),
                 prism_y([(gx1 - 0.05, zb - h), (gx1 + d, zb), (gx1 - 0.05, zb + h)], -22, 56),
@@ -184,17 +184,15 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
         cut.append(prism_x([(12.5, ZP + 0.01), (35.5, ZP + 0.01), (35.5, -7.0), (20.5, -7.0)], XO0 - 1, XI0 + 0.01))
         # USB-C / HDMI plugs pass through the shoulder
         zc = PCB_T + 1.6
-        cut.append(box(USBC_X - 6.5, USBC_X + 6.5, -60, HW1, zc - 3.6, zc + 3.6))
         zh = PCB_T + 1.75
-        for hx in (HDMI0_X, HDMI1_X):
-            cut.append(box(hx - 6.0, hx + 6.0, -60, HW1, zh - 4.1, zh + 4.1))
+        cut.append(box(USBC_X - 6.5, HDMI1_X + 6.0, -60, HW1, zh - 4.1, zh + 4.1))   # one opening for USB-C and both HDMI plugs
         # intake grille behind the Pi, exhaust slots behind the top of the screen
         for k in range(7 if mark else 11):               # the grille gives way to the mark
             x = 14 + 5.5 * k
             cut.append(box(x - 1.2, x + 1.2, 16, 44, -99, ZPI + WALL_R + 0.05))
         for k in range(9):
             x = 52 + 3.9 * k
-            cut.append(box(x - 0.9, x + 0.9, -25.5, SH1 - 1.0, ZTOPBACK - 1, ZTOPBACK + WALL_R + 1.5))
+            cut.append(box(x - 0.9, x + 0.9, -25.5, SH1 - 1.0, ZTOPBACK - 1, FIN_Z + 1.0))
         sdp = CrossSection([ccw([(12.5, ZP + 0.01), (35.5, ZP + 0.01), (35.5, -7.0), (20.5, -7.0)])])
         sd_ease = Manifold.hull_points([(XO0 - 0.02, y, z) for (y, z) in sdp.offset(0.9, JoinType.Miter, 4.0).to_polygons()[0]] +
                                        [(XO0 + 0.9, y, z) for (y, z) in sdp.to_polygons()[0]]) ^ box(-99, 199, -99, 199, -99, ZP)
@@ -202,7 +200,7 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
             cut.append(box(COIN[0], COIN[1], YO1 - 2.0, YO1 + 1, ZP - 0.8, ZP + 0.01))
         if mark:
             cut.append(kami_flower(MARK_XY[0], MARK_XY[1], mark).extrude(0.6).translate([0, 0, ZPI - 0.1]))
-        m -= union(cut + eases()[:3] + [sd_ease])
+        m -= union(cut + eases()[:1] + [sd_ease])
         inside = P ^ box(-99, 199, YI0 + 0.15, 199, -99, 99)
         add = []
         def col(pts):                                   # (x,y) outline extruded up to the board underside
@@ -230,7 +228,18 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
         if FLAT:                                           # four low feet so the rear grille can breathe when it lies on a desk
             for (fx, fy) in ((8, 6), (77, 6), (8, 52), (77, 52)):
                 feet.append(Manifold.cylinder(1.6, 2.4, 4.0, 40).translate([fx, fy, ZPI - 1.6 + 0.0]).translate([0, 0, 0.01]))
-        return union([m, feats] + tabs + feet)
+        room = loft(WALL_R - 0.3, foot=False) ^ slab(XI0 + 0.15, XI1 - 0.15, YI0 + 0.15, YI1, RI, -99, 99)
+        zi = zprof(FIN_Y) + WALL_R
+        zu, yf = -1.0, SH0 + 0.1                         # it starts on the floor under the board's edge, 1 mm below the board
+        prof = ccw([(yf, ZPI + WALL_R - 0.1), (yf - (zu - ZPI - WALL_R) / FIN_K, zu), (FIN_Y, zu), (FIN_Y - (FIN_Z - zu) / FIN_K, FIN_Z),
+                    (YI0, FIN_Z), (YI0, -99), (yf, -99)])
+        heads = [box(hx - 4.2, hx + 4.2, -0.4, 9, -2.4, 9) for (hx, hy) in B.holes if hy < 10]   # room for the standoff screws
+        duct = prism_x(ccw([(YI0 - 1, ZTOPBACK + WALL_R), (YI0 + 3.0, ZTOPBACK + WALL_R), (YI0 + 3.0 + FIN_Z - ZTOPBACK - WALL_R, FIN_Z + 0.1),
+                            (YI0 - 1, FIN_Z + 0.1)]), -99, 199)          # air still reaches the slots in the front half's top wall
+        # solid on the slope, where it broke; ribs with air channels between them across the upper back, set between the exhaust slots
+        ribs = union([box(xc - 1.3, xc + 1.3, -99, 199, -99, 99) for xc in (50.05 + 7.8 * j for j in range(-6, 5))])
+        thick = ((prism_x(prof, -99, 199) ^ room) - union(cut + heads + [duct])) ^ (ribs + box(-99, 199, RIB_Y, 199, -99, 99))
+        return union([m, feats, thick] + tabs + feet)
 
     def print_pose(name, m):
         m = m.rotate([180, 0, 0]) if name == "front" else m.transform(P2W)
@@ -243,7 +252,7 @@ def shell(stack, flat=False, wall=4.0, frame=8.5, lean=12.0, foot_reach=18.0, ma
 class _Shell(Design):
     stack = PI5_HYPERPIXEL
     flat = False
-    material = "ASA or PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, no supports"
+    material = "ASA or PETG, 0.4 mm nozzle, 0.2 mm layers, 6 walls, 40% gyroid infill"
     defaults = {"wall": 4.0, "frame": 8.5, "mark": 11.0}   # mark: radius of the kami flower on the rear, 0 for none
 
     def make(self):
@@ -263,7 +272,8 @@ class _Shell(Design):
         a = area(r, (0, bx, 0, by, -0.05, 0)); out.append(Result("Rests under the board", a > 40, f"{a:.1f} mm2"))
         a = area(r, (0, bx, by - 1, by, zt + 0.25, zt + 0.30)); out.append(Result("Hooks over the header edge", a > 4, f"{a:.1f} mm2"))
         a = area(r, (0, 1, 0, by, zt + 0.25, zt + 0.30)); out.append(Result("Hooks over the card edge", a > 3, f"{a:.1f} mm2"))
-        a = area(f, (0, bx, 0, by, zt + 0.25, zt + 0.30)); out.append(Result("Front ribs over the USB end", a > 1, f"{a:.1f} mm2"))
+        a = min(area(r, (56.9, 57.9, y / 2 - 0.05, y / 2, -99, 99)) for y in range(-50, -3))
+        out.append(Result("Shoulder keeps its thickness all the way up", a > 3.3, f"thinnest {a:.1f} mm between the plugs and the top"))
         hw = union(list(H.values())) + r
         far = max(overlap(f.translate([0, 0, dz]), hw) for dz in [2.0 + 0.5 * k for k in range(66)])
         near = max(overlap(f.translate([0, 0, dz]), hw) for dz in (0.5, 1.0, 1.5))
@@ -302,6 +312,8 @@ class Slab(_Shell):
     title = "Slab"
     summary = "Flat hand-held case: same two halves without the foot, rounded all round, four low feet."
     flat = True
-    print_notes = "Rear half prints standing on its long edge: add a 5 mm brim. Front half prints face-down."
-    show_pose = ((1, 0, 0), (0, -1, 0), (0, 0, 1))
-    show_front, show_rear, show_exploded = (-62, 34), (-118, -32), (-60, 20)
+    print_notes = "Rear half prints standing on its long edge: 5 mm brim, and support under the top edge of the plug opening (a 40 mm bridge). Front half prints face-down."
+    show_pose = ((-1, 0, 0), (0, -1, 0), (0, 0, 1))
+    show_rear_pose = ((1, 0, 0), (0, -1, 0), (0, 0, -1))   # turned over, to see the underside
+    show_front, show_rear, show_exploded = (-118, 34), (-118, 34), (-120, 20)
+    show_inside = ("rear", (-62, 38))

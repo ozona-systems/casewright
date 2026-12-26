@@ -23,7 +23,7 @@ def _camera(az, el):
     return np.stack([r, np.cross(f, r), f])
 
 
-def draw(items, az, el, width=1100, height=900, margin=40):
+def draw(items, az, el, width=1100, height=900, margin=60):
     """items: [(triangles (n, 3, 3), rgb)]. Returns a PIL image, flat-shaded with outlines."""
     from PIL import Image
 
@@ -77,16 +77,19 @@ def _label(im, text):
 
 
 def views(design, out, size=(1100, 900)):
-    """Front, rear and exploded views. Returns the files written."""
+    """Front, rear and exploded views, and one part alone when the design sets show_inside. Returns the files written."""
     os.makedirs(out, exist_ok=True)
     pose = getattr(design, "show_pose", np.eye(3))
     parts = design.parts()
     hw = design.stack.solids() if design.stack else {}
-    def scene(lift=0.0):
+    def scene(lift=0.0, pose=pose):
         names = list(parts)
         it = [(_tris(m.translate([0, 0, lift * (i - (len(names) - 1) / 2) * 2]), pose), PLASTIC[i % len(PLASTIC)]) for i, (n, m) in enumerate(reversed(list(parts.items())))]
         return it + [(_tris(m, pose), HARDWARE.get(n, METAL)) for n, m in hw.items()]
-    shots = (("front", scene(), design.show_front), ("rear", scene(), design.show_rear), ("exploded", scene(36.0), design.show_exploded))
+    shots = (("front", scene(), design.show_front), ("rear", scene(pose=getattr(design, "show_rear_pose", pose)), design.show_rear), ("exploded", scene(36.0), design.show_exploded))
+    if hasattr(design, "show_inside"):
+        part, angle = design.show_inside
+        shots += (("inside", [(_tris(parts[part], pose), PLASTIC[0])], angle),)
     files = []
     for name, items, (az, el) in shots:
         p = os.path.join(out, f"{design.key}_{name}.png")

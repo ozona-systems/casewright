@@ -6,7 +6,7 @@ import casewright
 from casewright import checks, registry
 from casewright.cli import main
 
-DESIGNS = {"homepod": {"front": 32.79, "rear": 42.90}, "slab": {"front": 25.53, "rear": 27.62},
+DESIGNS = {"homepod": {"front": 34.34, "rear": 45.03}, "slab": {"front": 26.81, "rear": 30.12},
            "pi5-case": {"lid": 23.82, "base": 15.38}}   # cm3
 
 
@@ -52,6 +52,15 @@ def test_the_mark_is_optional():
         plain = registry.design(key, mark=0.0)
         assert not [r for r in checks.run(plain) if not r.ok]
         assert sum(m.volume() for m in plain.parts().values()) != pytest.approx(sum(m.volume() for m in registry.design(key).parts().values()), abs=1)
+
+
+@pytest.mark.parametrize("key", DESIGNS)
+def test_pictures_are_not_mirrored(key):
+    import numpy as np
+
+    d = registry.design(key)
+    for name in ("show_pose", "show_rear_pose"):
+        assert np.linalg.det(np.asarray(getattr(d, name, np.eye(3)), float)) == pytest.approx(1)
 
 
 def test_parameters():
