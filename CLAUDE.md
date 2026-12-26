@@ -9,6 +9,6 @@ Parametric, checked, printable cases. A Python library and command line; no UI, 
 3. **A design reads its dimensions from its stack.** No hardware numbers retyped inside a design.
 4. **Tests for everything.** `./kami test` passes before a push, and `casewright check <design>` passes for every design touched.
 5. **Typed commit subjects**: `fix:` · `feat:` · `feat!:` · `docs:` · `test:` · `chore:` · `ci:` · `refactor:` · `perf:`.
-6. **Docs are short and plain**, written for an executive reader.
+6. **Docs are short and plain.**
 
 How to add hardware or a case: `AGENTS.md`.
