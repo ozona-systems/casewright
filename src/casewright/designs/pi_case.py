@@ -19,9 +19,9 @@ class PiCase(Design):
     title = "Pi 5 case"
     summary = "Pocketable two-part case for a bare Raspberry Pi 5: every port open, vents on top and on both long sides."
     stack = Stack(PI5)
-    material = "ASA or PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, no supports"
+    material = "ASA or PETG, 0.4 mm nozzle, 0.2 mm layers, 6 walls, 40% gyroid infill"
     print_notes = "Lid prints top-down. Base prints as it sits."
-    defaults = {"wall": 2.8, "mark": 12.0}   # mark: radius of the kami flower on the lid, 0 for none
+    defaults = {"wall": 4.0, "mark": 12.0}   # mark: radius of the kami flower on the lid, 0 for none
     show_front, show_rear, show_exploded = (-62, 34), (118, 28), (-60, 20)
 
     def make(self):
@@ -32,9 +32,9 @@ class PiCase(Design):
         XI0, XI1, YI0, YI1 = -0.6, B.size[0] + 0.5, -0.6, B.size[1] + 0.6
         XO0, XO1, YO0, YO1 = XI0 - T, XI1 + T, YI0 - T, YI1 + T
         ZF, ZB = -3.0, -5.4                    # floor top, underside
-        ZC = self.stack.top + 0.8              # ceiling
-        ZT = ZC + 2.4
-        ZP, TG, GAP, RO, RI = 1.0, 1.3, 0.15, 6.0, 2.0
+        ZC = self.stack.top + 2.0              # ceiling, level with the top of the jacks' opening
+        ZT = ZC + 3.2                          # thicker than the round-over is deep, so there is a full edge over that opening
+        ZP, TG, GAP, RO, RI = 1.0, 1.3, 0.25, 7.0, 2.0   # lap clearance: 0.15 printed as none
 
         def ring(inset, z):
             return [(x, y, z) for x, y in rrect(XO0 + inset, XO1 - inset, YO0 + inset, YO1 - inset, RO - inset).to_polygons()[0]]
@@ -45,11 +45,10 @@ class PiCase(Design):
         # openings. The lid's are open downward (lo = -2) so it can lift off past the connectors
         def openings(lo):
             cut = []
-            zc, zh = zt + 1.6, zt + 1.75
-            cut.append(box(f("usbc").at - 6.5, f("usbc").at + 6.5, YO0 - 1, 0.5, min(lo, zc - 3.6), zc + 3.6))
-            cut += [box(f(n).at - 6.0, f(n).at + 6.0, YO0 - 1, 0.5, min(lo, zh - 4.1), zh + 4.1) for n in ("hdmi0", "hdmi1")]
-            cut.append(box(XI1 - 0.01, XO1 + 1, f("ethernet").at - 8.35, f("ethernet").at + 8.35, lo, zt + 13.6 + 0.8))
-            cut += [box(XI1 - 0.01, XO1 + 1, f(n).at - 7.0, f(n).at + 7.0, lo, zt + 16.0 + 0.8) for n in ("usb3", "usb2")]
+            zh = zt + 1.75
+            # one opening for USB-C and both HDMI plugs, one for Ethernet and both USB stacks: posts between them snap off
+            cut.append(box(f("usbc").at - 6.5, f("hdmi1").at + 6.0, YO0 - 1, 0.5, min(lo, zh - 4.1), zh + 4.1))
+            cut.append(box(XI1 - 0.01, XO1 + 1, f("ethernet").at - 8.9, f("usb2").at + 7.6, lo, ZC))
             sd = f("microsd").at
             cut.append(box(XO0 - 1, XI0 + 0.01, sd - 7.5, sd + 7.5, ZB - 1, 0.9))
             cut.append(Manifold.cylinder(ZF - ZB + 2, 8.0, 8.0, 64).translate([XI0, sd, ZB - 1]))
@@ -60,7 +59,7 @@ class PiCase(Design):
         base = (P ^ box(-99, 199, -99, 199, -99, ZP)) - inner(ZF, 99)
         base -= inner(-1.8, ZP + 0.01, TG + GAP) - inner(-1.9, ZP + 0.1)
         zb = -0.55
-        g = dict(height=0.65, proud=0.5)
+        g = dict(height=0.65, proud=0.55)
         base -= union([bead_y(XI0 - TG - GAP, -1, zb, 30, 52, **g), bead_y(XI1 + TG + GAP, 1, zb, 2, 54, **g),
                        bead_x(YI1 + TG + GAP, 1, zb, 10, 75, **g), bead_x(YI0 - TG - GAP, -1, zb, 50, 80, **g)])
         posts = [Manifold.cylinder(-ZF + 0.1, 3.0, 3.0, 40).translate([x, y, ZF - 0.1]) for x, y in B.holes]
@@ -70,7 +69,9 @@ class PiCase(Design):
         # lid
         lid = (P ^ box(-99, 199, -99, 199, ZP, 99)) - inner(-9, ZC)
         tongue = inner(-1.5, ZP + 0.01, TG) - inner(-9, 99)
-        beads = [bead_y(XI0 - TG, -1, zb, 31, 51), bead_y(XI1 + TG, 1, zb, 3, 53), bead_x(YI1 + TG, 1, zb, 11, 74), bead_x(YI0 - TG, -1, zb, 51, 79)]
+        # short beads, 0.12 over the gap: long ones would not close
+        beads = [bead_y(XI0 - TG, -1, zb, 40, 48, proud=0.37)]
+        beads += [bead_x(y, out, zb, x, x + 12, proud=0.37) for y, out, xs in ((YI1 + TG, 1, (14, 59)), (YI0 - TG, -1, (52, 68))) for x in xs]
         lid = union([lid, tongue] + beads)
         vents = slots_x(12, 5.5, 12, 2.4, YI1 - 0.01, YO1 + 1, 8.0, 15.0) + slots_x(52, 5.5, 6, 2.4, YO0 - 1, YI0 + 0.01, 10.5, 15.5)
         vents += slots_x(13, 5.5, 8, 2.4, 11, 45, ZC - 1, ZT + 1)          # over the processor

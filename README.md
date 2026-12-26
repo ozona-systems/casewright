@@ -16,7 +16,7 @@ Printed one? [Tell us how it fits](CONTRIBUTING.md).
 
 | | Design | For | How it prints |
 |---|---|---|---|
-| <img src="docs/img/homepod_rear.png" width="220" alt="Home pod, rear"> | **`homepod`** Standing desk or bedside pod. Leans back 12 degrees on a blunt foot, ports on the rear shoulder. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws |
+| <img src="docs/img/homepod_rear.png" width="220" alt="Home pod, rear"> | **`homepod`** Standing desk or bedside pod. Leans back 12 degrees on a blunt foot, ports on the rear shoulder. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws; support under the rear half's plug opening |
 | <img src="docs/img/slab_rear.png" width="220" alt="Slab, underside"> | **`slab`** The same shell lying flat, rounded for the hand, on four low feet. | Raspberry Pi 5 + HyperPixel 4.0 Square | Two halves, no screws; brim on the rear half, support under its plug opening |
 | <img src="docs/img/pi5-case_front.png" width="220" alt="Pi 5 case"> | **`pi5-case`** Pocketable case for a bare Pi 5. The board sits on pinned posts; the lid holds it down. Vents on top and both long sides. | Raspberry Pi 5 | Lid and base, no screws, no supports |
 
@@ -42,14 +42,15 @@ These pictures are drawn from the designs on every change, so they always match 
 |---|---|
 | Material | ASA or PETG |
 | Nozzle, layers | 0.4 mm, 0.2 mm |
-| Walls, infill | 6 walls and 40% gyroid for the home pod and slab; 4 walls for the Pi 5 case |
-| Slab, rear half | 5 mm brim, and support under the top edge of the plug opening |
+| Walls, infill | 6 walls, 40% gyroid |
+| Home pod and slab, rear half | Support under the top edge of the plug opening; 5 mm brim on the slab |
 
 The parts load already turned the way they print.
 
 ## What the prints taught us
 
-- **Connectors need 1 mm all round.** At 0.4 mm the USB jacks held the halves apart and the corner cracked.
+- **Connectors need 1 mm all round.** At 0.4 mm the USB jacks held the halves apart and the corner cracked. `casewright check` now
+  fails a Pi 5 design that leaves less.
 - **One opening for a row of jacks.** The posts between them broke and got in the way.
 - **A 0.15 mm lap prints as no gap.** The halves now have 0.25 mm, with short snap beads.
 - **Thicken from the inside.** The slope behind the screen keeps its shape and is solid where it used to snap.

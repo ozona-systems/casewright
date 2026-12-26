@@ -302,7 +302,7 @@ class HomePod(_Shell):
     title = "Home pod"
     summary = "Standing desk or bedside pod: leans back 12 degrees on a blunt foot, ports on the rear shoulder."
     defaults = {**_Shell.defaults, "lean": 12.0, "foot_reach": 18.0}
-    print_notes = "Rear half prints standing on its base. Front half prints face-down."
+    print_notes = "Rear half prints standing on its base, with support under the top edge of the plug opening (a 40 mm bridge). Front half prints face-down."
     show_pose = ((1, 0, 0), (0, 0.20791169, 0.9781476), (0, -0.9781476, 0.20791169))   # leaning back 12 degrees
     show_front, show_rear, show_exploded = (58, 16), (-122, 20), (-150, 18)
 

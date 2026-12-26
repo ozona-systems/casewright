@@ -7,7 +7,7 @@ from casewright import checks, registry
 from casewright.cli import main
 
 DESIGNS = {"homepod": {"front": 34.34, "rear": 45.03}, "slab": {"front": 26.81, "rear": 30.12},
-           "pi5-case": {"lid": 23.82, "base": 15.38}}   # cm3
+           "pi5-case": {"lid": 34.12, "base": 17.42}}   # cm3
 
 
 def test_library_is_found():
