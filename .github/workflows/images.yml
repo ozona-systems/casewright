@@ -4,7 +4,7 @@ name: images
 on:
   push:
     branches-ignore: [main]
-    paths: ["src/casewright/**", "kami", ".github/workflows/images.yml"]
+    paths: ["src/casewright/**", "docs/img/draw.py", "kami", ".github/workflows/images.yml"]
   workflow_dispatch:
 
 permissions:
