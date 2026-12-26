@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   images:
-    runs-on: [self-hosted, linux, deimos]
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted", "linux", "deimos"]') || 'ubuntu-latest' }}   # as in test.yml
     timeout-minutes: 15
     concurrency: { group: "images-${{ github.ref }}", cancel-in-progress: true }
     steps:
